@@ -1,0 +1,189 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>未讀</title>
+<style>
+:root{--bg:#050608;--ph:#10131a;--cd:#1b2030;--ac:#e23b4a;--tx:#e8eaf0;--mu:#8a90a0;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:radial-gradient(#1a1a24,#030304);color:var(--tx);font:15px/1.5 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+body{display:flex;align-items:center;justify-content:center}
+button{font:inherit;color:inherit;background:var(--cd);border:1px solid #2c3550;border-radius:12px;padding:10px 12px;margin:4px 0;width:100%;text-align:left;-webkit-tap-highlight-color:transparent}
+button:active{background:#2a3350}button:disabled{opacity:.4}
+#case{height:100%;max-height:900px;width:100%;max-width:430px;box-sizing:border-box;padding:7px;background:var(--cs,#222);border-radius:46px;position:relative;box-shadow:0 0 0 2px #000,0 10px 50px #000}
+#case:before{content:'';position:absolute;right:-3px;top:130px;width:3px;height:60px;background:#000;border-radius:2px}
+#case:after{content:'';position:absolute;left:-3px;top:110px;width:3px;height:40px;background:#000;border-radius:2px}
+#ph{height:100%;display:flex;flex-direction:column;background:var(--ph);position:relative;overflow:hidden;border-radius:39px}
+#ph.warn{animation:w 1s infinite}@keyframes w{50%{box-shadow:inset 0 0 60px #e23b4a99}}
+#isl{position:absolute;top:9px;left:50%;width:84px;height:22px;margin-left:-42px;background:#000;border-radius:12px;z-index:8}
+#sb{display:flex;justify-content:space-between;align-items:center;padding:12px 24px 6px;font-size:13px;color:#dde;touch-action:none;z-index:7}
+#sg{display:inline-flex;align-items:flex-end;gap:2px;height:12px;margin-right:6px;vertical-align:middle}#sg span{width:3px;background:#dde;display:block}#sg span.o{opacity:.25}
+#bt{display:inline-block;width:24px;height:11px;border:1.5px solid #dde;border-radius:3px;position:relative;vertical-align:middle;margin:0 3px 0 4px;padding:1px;box-sizing:border-box}#bt:after{content:'';position:absolute;right:-4px;top:2px;width:2px;height:4px;background:#dde;border-radius:1px}#bf{display:block;height:100%;background:#6be28a;transition:width .5s}
+#scr{flex:1;overflow:auto;padding:8px 14px}
+#nav{padding:8px 0 10px;text-align:center}#nav i{display:inline-block;width:120px;height:5px;border-radius:3px;background:#dde;opacity:.6}
+#cc{position:absolute;left:0;right:0;top:0;background:#12161ff2;z-index:6;padding:46px 14px 10px;border-radius:0 0 28px 28px;transform:translateY(-110%);transition:transform .3s}#cc.on{transform:none}
+.tg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tg button{text-align:center;font-size:12px;padding:12px 4px;margin:0}.tg .on{background:#2f5fd0}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+.g div{text-align:center;font-size:12px}.g b{display:block;font-size:30px;background:#0008;border-radius:16px;padding:8px;margin-bottom:4px}
+.b{padding:7px 11px;border-radius:14px;margin:5px 0;max-width:80%;clear:both}.t{background:var(--cd);float:left}.m{background:#2f5fd0;float:right}
+h3{margin:6px 0}small,.mu{color:var(--mu)}.dot{color:#e23b4a}
+#toast{position:absolute;top:40px;left:10px;right:10px;background:#2a2f40ee;border-radius:14px;padding:10px;font-size:13px;display:none;z-index:9}
+#end{position:absolute;inset:0;background:#000e;display:none;padding:40px 22px;overflow:auto;z-index:10}
+#bar{height:6px;background:var(--ac);width:100%}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pad button{text-align:center;font-size:20px}
+.adj{cursor:pointer;animation:p 1.2s infinite}@keyframes p{50%{opacity:.4}}
+.sh{animation:s .3s}@keyframes s{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+svg{width:100%;display:block;border-radius:12px}
+.mv .pr{animation:sl .7s ease-out}@keyframes sl{from{transform:translateX(70px)}}
+.tb svg,.ts svg{animation:tt .5s}@keyframes tt{from{transform:scaleX(-1);filter:blur(3px)}}
+.mv svg{animation:bob .7s}@keyframes bob{30%{transform:translateY(3px)}60%{transform:translateY(-2px)}}
+</style></head><body>
+<div id="case"><div id="ph"><div id="isl"></div><div id="sb"><span id="clk">23:07</span><span><span id="sg"></span><span id="bp">45%</span><i id="bt"><u id="bf" style="width:45%"></u></i></span></div><div id="toast"></div><div id="cc"></div><div id="scr"></div><div id="nav" onclick="home()"><i></i></div><div id="end"></div></div></div>
+<script>
+const $=q=>document.querySelector(q),pad=n=>('0'+n).slice(-2),ENDS=new Set();
+let AC,G,S,TM,BH;
+function ac(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume()}catch(e){}return AC}
+function tn(f,ty,d,v,f2){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start();o.stop(t+d)}
+function ns(d,v,pan,lp){const a=ac();if(!a)return;const b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const s=a.createBufferSource(),g=a.createGain();g.gain.value=v;s.buffer=b;let n=s;if(lp){const f=a.createBiquadFilter();f.frequency.value=lp;n.connect(f);n=f}n.connect(g);let o=g;if(pan&&a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=pan;g.connect(p);o=p}o.connect(a.destination);s.start()}
+function snd(t,x){const sil=S&&S.sil;const m={ding:()=>{if(sil){navigator.vibrate&&navigator.vibrate(80);return}tn(880,'sine',.3,.15);setTimeout(()=>tn(1320,'sine',.4,.1),120)},foot:()=>ns(.07,.22,0,1800),kfoot:()=>ns(.09,.1+.08*(4-Math.min(3,(S.walk&&S.walk.k)||3)),x,x?2500:700),beat:()=>{tn(60,'sine',.18,.6);setTimeout(()=>tn(55,'sine',.2,.5),220)},scare:()=>{ns(.6,.5);tn(900,'sawtooth',.6,.2,60);navigator.vibrate&&navigator.vibrate([200,60,200])},dog:()=>{tn(320,'sawtooth',.2,.05,180);setTimeout(()=>tn(300,'sawtooth',.25,.05,160),260)},click:()=>ns(.03,.2)};m[t]&&m[t]()}
+function drone(){const a=ac();if(!a||G)return;const o=a.createOscillator();G=a.createGain();o.type='sawtooth';o.frequency.value=43;G.gain.value=.025;o.connect(G);G.connect(a.destination);o.start()}
+setInterval(()=>{if(S&&S.walk&&S.walk.k!=null&&S.walk.k<=2&&!S.over)snd('beat')},900);
+setInterval(()=>{if(S&&!S.over){S.sgj=Math.floor(Math.random()*3)-1;sb()}},3500);
+const N={H:{n:'星海公寓',x:40,y:250},L:{n:'巷口',x:70,y:175},P:{n:'公園（遠・亮）',x:150,y:105},K:{n:'後巷（近・暗）',x:165,y:230},S:{n:'便利商店',x:265,y:60}};
+const E=['HL','LP','KL','PS','KS'];
+const WP=['linear-gradient(160deg,#1b2a4a,#0b0e16)','linear-gradient(160deg,#4a1b2a,#0b0e16)','linear-gradient(160deg,#1b4a3a,#0b0e16)','radial-gradient(circle at 30% 20%,#5a4a8a,#0b0e16)'],CS=['#222','#7a1f2b','#d8d8e0'];
+const C={yu:'👧 小雨',jie:'🧑 阿杰',lin:'👮 林警官',wang:'👴 管理員王伯',mom:'👩 媽媽',unk:'❓ 未知號碼'};
+const L1=()=>{S.f.lin=1;if(S.tw!=1&&clues()>=3)S.f.police=1};
+const T={
+yu:{a0:{m:'你出門了嗎？幫我帶宵夜啦 🥺 對了，分享位置給我，我才知道你到哪～',o:[['好，分享位置給你','a1',()=>S.f.share=1],['不用啦','a2'],['自己去買啦','a2']]},
+a1:{m:'好！我會盯著你的 GPS。最近新聞很可怕欸…',o:[['什麼新聞？','a3']]},
+a2:{m:'哦…好吧。小心點。',o:[['……還是傳給你好了','a1',()=>S.f.share=1]]},
+a3:{m:'連環殺人犯啦！去「新聞」看一下。看到可疑的人，記得打 110！',o:[]},
+x0:{m:'（等你回覆）',o:[['小雨？你在哪','x1'],['關掉對她的位置分享','x2',()=>S.f.share=0],['打電話給小雨','x3',()=>S.f.know=1]]},
+x1:{m:'嘻嘻，我就在你附近喔。',o:[['關掉位置分享','x2',()=>S.f.share=0]]},x2:{m:'（已讀）',o:[]},x3:{m:'電話那頭只有粗重的呼吸，和刀刃摩擦的聲音。',o:[['關掉位置分享','x2',()=>S.f.share=0]]}},
+jie:{a0:{m:'兄弟你人在哪？大半夜的，要不要我騎車去載你？',o:[['好，來接我（傳位置）','a1',()=>S.f.jie=1],['不用，我自己能行','a2']]},
+a1:{m:'OK！我二十分鐘內到公寓，你先別亂跑。',o:[]},a2:{m:'行，要幫忙就喊一聲。',o:[['改變主意，傳位置給你','a1',()=>S.f.jie=1]]},
+x0:{m:'（等你回覆）',o:[['阿杰？你到底是誰','x1'],['撤回位置，不再分享','x2',()=>S.f.jie=0]]},x1:{m:'我是你的朋友呀。',o:[['撤回位置','x2',()=>S.f.jie=0]]},x2:{m:'（已讀）',o:[]}},
+lin:{a0:{m:'我是轄區林警官。接獲通報這一帶有可疑人物，你現在在哪裡？',o:[['傳位置給林警官','a1',L1],['我已經報案了','a2'],['不確定你是不是真警察','a3']]},
+a1:{m:()=>S.tw==1?'收到。別打 110 了，那邊人手不足，我自己處理就好，你待著別動。':'收到！我立刻派人過去，請保持聯絡。',o:[]},
+a2:{m:'好，那我在附近巡邏。',o:[['還是傳位置給你','a1',L1]]},a3:{m:'謹慎是對的，打 110 核實也行。',o:[['傳位置給林警官','a1',L1]]}},
+wang:{a0:{m:'小夥子，這麼晚要去哪？',o:[['去便利商店','a1',()=>S.f.wang=1],['不關你的事','a2']]},
+a1:{m:'走後巷近，但路燈壞了。剛才有個戴黑帽、左手有疤的人在問 12 樓有沒有人住。管理室監視器 App 的密碼，是前兩名受害者的樓層加上你家樓層。',o:[]},a2:{m:'……唉，年輕人。',o:[]}},
+mom:{a0:{m:'到家沒？外面不太平，早點回來。',o:[['媽我晚點回，愛你','z',()=>S.f.love=1],['知道啦好煩','z2']]},z:{m:'路上小心，媽等你。❤️',o:[]},z2:{m:'…好吧。',o:[]}},
+unk:{a0:{m:'我看到你出門了。',o:[['你是誰？','a1'],['再傳我就報警','a2'],['封鎖','a3',()=>S.f.blk=1]]},a1:{m:'我是誰不重要。你家對面 1203，從來就沒人搬走過。',o:[]},a2:{m:'呵呵。',o:[]},a3:{m:'（已封鎖）',o:[]}}};
+const SC={
+c1:['h',`【第一章・走廊】23:07。你推開 1201 的門，感應燈一盞盞亮起。對面 1203 空了三個月，此刻門縫卻透出一線光。`,[['湊近看門縫','c1a'],['別管，去按電梯','c2'],['把桌上的行動電源塞進口袋','@',()=>{S.pb=1;snd('ding');toast('🔋 已帶上行動電源（下拉控制中心可使用）')}],['先看手機','@',()=>S.app='msg']]],
+c1a:['h',`門縫很窄，只看得到地上一道乾涸的拖痕。門把上黏著一小片黑色布料。`,[['拍下來存證','c2',()=>{S.f.door=1;snd('ding')}],['嚇得退後','c2']]],
+c2:['e',`你按下電梯。數字從 1 慢慢往上跳，每一層都像在倒數。（電梯裡訊號很差。）`,[['等電梯','c2a'],['改走樓梯','c2b']]],
+c2a:['e',`電梯在 7 樓停了很久，門開了，空無一人。燈管閃爍，鏡子裡你身後彷彿站著一個人……回頭，什麼也沒有。`,[['進電梯下樓','c3',()=>snd('scare')],['改走樓梯','c2b']]],
+c2b:['h',`樓梯間回聲很大。三樓轉角的牆上，有人用指甲刻了一個「7」。`,[['繼續往下','c3']]],
+c3:['l',`【第二章・大廳】大廳的燈壞了一半。管理室亮著，王伯卻不在位置上，只留一杯冷掉的茶。1203 的信箱被人撬開了。`,[['看信箱','c3a'],['按鈴叫王伯','c3b'],['推門出去','c3z']]],
+c3a:['l',`信箱裡只有一張超商收據：「膠帶、塑膠手套、水果刀」，時間是今晚 23:15。……他就在附近。`,[['收進口袋','c3',()=>{S.f.rcpt=1;snd('ding')}]]],
+c3b:['l',`王伯拖著腿從後面走出來，臉色蒼白：「我剛才在後面……聽到有人在 1203 走動。」`,[['請王伯留守大廳，有事通知你','c3',()=>{S.f.guard=1;snd('ding')}],['不用了','c3']]],
+c3z:['l',`你推開玻璃門，夜風撲面。你沒有發現，對街暗處有一雙眼睛，已經盯了你很久。`,[['打開地圖，出發','',()=>S.ph=1]]],
+pk:['o',`公園。長椅旁散落著磨刀石和沾水的破布，像是有人剛剛才在這裡磨過刀。`,[['拍照存證','',()=>{S.f.park=1;snd('ding')}],['趕快離開']]],
+kk:['o',`後巷的牆上用紅漆噴了一個大大的「12」，漆還在滴。牆角靠著一根生鏽的鐵管。`,[['拍照存證','',()=>{S.f.rd=1;snd('ding')}],['撿起鐵管防身','',()=>{S.f.weapon=1;snd('ding')}],['趕快離開']]],
+s0:['s',`【第三章・便利商店】自動門叮咚一聲。店員不在櫃台。冷藏櫃的玻璃映出一個戴黑帽的身影——他就在貨架後面！`,[['屏息躲進零食貨架間','s1'],['裝作沒看見，走向櫃台','s2'],['轉身衝出去','',()=>die('門被反鎖了。你撞在玻璃上，身後的腳步聲不疾不徐地靠近……')]],1],
+s1:['s',`你縮進貨架間。腳步聲、刀尖刮過貨架的聲音，越來越近……（用 Q／E 或左右按鈕交替呼吸，別連按同一邊！）`,[['開始屏息','@',()=>breath(()=>{S.f.seen=1;S.f.key=1;S.sc='s3'})]],1],
+s2:['s',`櫃台後，店員倒在血泊中；POS 螢幕還亮著。櫃台下露出一根球棒。黑帽男在冷藏櫃另一側，還沒發現你。`,[['查看 POS 紀錄','@',()=>logGame('s4')],['抽出球棒','@',()=>{S.f.weapon=1;snd('ding')}],['抓起對講機呼叫','s2b']]],
+s2b:['s',`對講機沙沙作響。你按下通話鍵——黑帽男的腳步聲停了。他轉過頭來。`,[['躲進貨架間','s1']],1],
+s3:['s',`他從你身邊經過，走向後門。你瞥見他左手腕的疤痕，以及口袋裡露出的鑰匙，吊牌寫著「1203」。他離開了。`,[['查看 POS 紀錄','@',()=>logGame('s4')],['從櫃台下抽出球棒','@',()=>{S.f.weapon=1;snd('ding')}]]],
+s4:['s',`POS 紀錄還原了他的行蹤。他也在打聽你住的樓層。你必須回公寓——王伯還在大廳。（記得先打 110，或查看手機訊息！）`,[['出發回公寓','',()=>{S.ph=2;S.done={};S.note='【第四章・歸途】他比你更熟悉這些路，這次他靠得更近。'}]]],
+f1:['l',`【終章・回家】大廳的燈全滅了。電梯前站著一個黑帽人影，左手腕的疤痕在逃生燈的綠光下清晰可見——他握著 1203 的鑰匙，正按著電梯。他還沒發現你。`,[['大喊並拍下管理室警報','',()=>route('a')],['衝進樓梯間搶先上 12 樓','',()=>route('b')],['站在原地盯著他','',()=>route('c')],['握緊武器，正面迎戰','',()=>route('d'),()=>S.f.weapon]],1]};
+const LG=['黑帽男在公園長椅磨刀','他買下膠帶與手套','他向店員打聽「星海公寓 12 樓怎麼走」','店員按下報警鍵，通話被切斷'];
+const mt=x=>typeof x=='function'?x():x;
+function init(){ac();drone();clearInterval(BH);clearTimeout(TM);S={app:'map',min:1387,bat:55,node:'H',walk:null,f:{},h:{},p:{},unr:{},nt:[],done:{},pp:null,over:0,ph:0,sc:'c1',note:'',pin:'',mini:null,air:0,dat:1,loc:1,sil:0,fl:0,lp:0,br:100,wp:0,cs:0,pb:0,pbu:0,sgj:0,tw:Math.floor(Math.random()*3)};$('#end').style.display='none';cc(0);render();toast('📰 新聞快訊：連環殺人犯仍在逃，警方呼籲夜間避免獨行（下拉狀態列可開啟控制中心）')}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',4200)}
+function notif(t){S.nt.push(t);toast(t)}
+function home(){if(S.over||S.mini||(S.walk&&S.walk.spot))return;cc(0);S.app='home';render()}
+function open_(a){S.app=a;render()}
+const CK=['news','wang','cam','door','rcpt','park','rd','log','key'];
+function clues(){return CK.filter(k=>S.f[k]).length}
+function trk(){return(S.tw==0&&S.t0&&S.f.share)||(S.tw==1&&S.f.lin)||(S.tw==2&&S.t2&&S.f.jie)}
+function sigNow(){if(!S||S.air)return 0;const b=S.sc&&S.sc.startsWith('c2')?1:({H:3,L:4,P:4,K:2,S:4}[S.node]||3);return Math.max(1,Math.min(4,b+(S.sgj||0)))}
+function canNet(){return!S.air&&S.dat&&sigNow()>0}
+function sb(){if(!S)return;const m=S.min,g=sigNow(),b=Math.max(0,Math.round(S.bat));$('#clk').textContent=pad(Math.floor(m/60)%24)+':'+pad(m%60);$('#sg').innerHTML=S.air?'<span style="font-size:11px;background:none;width:auto">✈</span>':[1,2,3,4].map(i=>`<span class="${i<=g?'':'o'}" style="height:${3+i*2}px"></span>`).join('');$('#bp').textContent=b+'%';$('#bf').style.width=b+'%';$('#bf').style.background=b<=15?'#e23b4a':'#6be28a'}
+function adv(m){S.min+=m;S.bat-=m*.8*(1+(S.loc?.2:0)+(S.fl?1.2:0)+(S.br>80?.2:0)+(S.air?0:.15))*(S.lp?.6:1);
+if(S.tw==0&&!S.t0&&S.min>=1405){S.t0=1;inj('yu','（小雨）我在你後面喔 🙂','x0')}
+if(S.tw==2&&!S.t2&&S.min>=1405){S.t2=1;inj('jie','（阿杰的手機）他來不了囉。我來接你，位置傳給我吧。','x0')}
+if(!S.tl&&S.min>=1395){S.tl=1;S.unr.lin=1;notif('👮 林警官：我是轄區警員，請回覆我。')}
+if(S.bat<=15&&!S.w15){S.w15=1;notif('🔋 電量剩 15%')}if(S.bat<=5&&!S.w5){S.w5=1;notif('🪫 電量剩 5%！')}
+if(S.bat<=0&&!S.over){S.bat=0;sb();die('螢幕閃了一下，熄滅了。沒有地圖、沒有光、沒有人能聯絡上你。黑暗中，腳步聲慢慢靠近……','DEAD');return 1}}
+function inj(k,txt,n){S.h[k]=S.h[k]||[];S.h[k].push(['t',txt]);S.p[k]=n;S.unr[k]=1;notif('💬 '+txt.slice(0,22));snd('ding')}
+function cc(o){const e=$('#cc');e.classList.toggle('on',!!o);if(o)e.innerHTML=ccV()}
+function ccV(){const t=(k,l,i)=>`<button class="${S[k]?'on':''}" onclick="tg('${k}')">${i}<br>${l}</button>`;return `<div class="tg">${t('air','飛航模式','✈️')}${t('dat','行動數據','📶')}${t('loc','定位','📍')}${t('sil','靜音','🔕')}${t('fl','手電筒','🔦')}${t('lp','省電模式','🔋')}</div><p style="margin:10px 0 2px">☀️ <input type="range" min="30" max="100" value="${S.br}" oninput="S.br=+this.value;bri()" style="width:80%;vertical-align:middle"></p>${S.pb&&S.pbu<2?`<button onclick="usePb()">🔌 接上行動電源（剩 ${2-S.pbu} 次）</button>`:''}<small class="mu">通知</small>${S.nt.slice(-4).reverse().map(x=>`<div class="mu" style="font-size:13px">• ${x}</div>`).join('')||'<div class="mu" style="font-size:13px">沒有新通知</div>'}<div style="text-align:center;opacity:.5;padding:6px" onclick="cc(0)">▔▔▔</div>`}
+function tg(k){S[k]=S[k]?0:1;snd('click');if(k=='air'&&S.air)toast('✈️ 飛航模式：無法收發訊息與電話，但也不會被通知聲暴露。');cc(1);sb();if(S.app=='map')render()}
+function bri(){$('#scr').style.filter='brightness('+S.br/100+')'}
+function usePb(){S.bat=Math.min(100,S.bat+35);S.pbu++;snd('ding');adv(1);cc(1);sb()}
+(()=>{const s=$('#sb');let y0=null;s.onpointerdown=e=>{y0=e.clientY};s.onpointermove=e=>{if(y0!=null&&e.clientY-y0>18){y0=null;cc(1)}};s.onpointerup=()=>{if(y0!=null)cc(!$('#cc').classList.contains('on'));y0=null}})();
+function pos(){const w=S.walk,a=N[S.node];if(!w)return a;const b=N[w.to],r=w.s/3;return{x:a.x+(b.x-a.x)*r,y:a.y+(b.y-a.y)*r}}
+function render(){if(!S)return;sb();bri();$('#ph').classList.toggle('warn',!!(S.walk&&S.walk.k!=null&&S.walk.k<=2));const v={home:homeV,msg:msgV,chat:chatV,tel:telV,news:newsV,cam:camV,map:mapV,mini:miniV,set:setV}[S.app];$('#scr').style.background=S.app=='home'?WP[S.wp]:'none';$('#scr').innerHTML=v();if(S.app==='map'&&!S.sc){const p=pos();setTimeout(()=>{const d=$('#dot');if(d)d.style.transform=`translate(${p.x}px,${p.y}px)`},40);S.pp=p}}
+function homeV(){return `<h3>夜間模式</h3><small class="mu">收集線索：${clues()}/9</small><div class="g">${[['💬','訊息','msg'],['📞','電話','tel'],['🗺️','地圖','map'],['📰','新聞','news'],['📹','監視','cam'],['⚙️','設定','set']].map(a=>`<div onclick="open_('${a[2]}')"><b>${a[0]}</b>${a[1]}${a[2]=='msg'&&Object.values(S.unr).some(x=>x)?' <span class=dot>●</span>':''}</div>`).join('')}</div>`}
+function setV(){return `<h3>設定</h3><small class="mu">壁紙</small>${WP.map((w,i)=>`<button style="background:${w}" onclick="S.wp=${i};render()">壁紙 ${i+1}${S.wp==i?' ✓':''}</button>`).join('')}<small class="mu">手機殼</small>${['黑色','酒紅','銀白'].map((n,i)=>`<button onclick="S.cs=${i};$('#case').style.setProperty('--cs','${CS[i]}');render()">${n}${S.cs==i?' ✓':''}</button>`).join('')}`}
+function msgV(){return `<h3>訊息</h3>`+Object.keys(C).map(k=>{const h=S.h[k]||[];return `<button onclick="openChat('${k}')">${C[k]}${S.unr[k]?' <span class=dot>●</span>':''}<br><small>${h.length?h[h.length-1][1].slice(0,24):'（尚無對話）'}</small></button>`}).join('')}
+function openChat(k){if(!S.h[k]){S.h[k]=[['t',mt(T[k].a0.m)]];S.p[k]='a0'}S.unr[k]=0;S.cur=k;S.app='chat';render()}
+function chatV(){const k=S.cur,nd=T[k][S.p[k]];return `<button style="width:auto" onclick="open_('msg')">← ${C[k]}</button>${S.walk?'<small class="mu">⚠ 邊走邊滑手機會延誤發現危險；有聲音的通知也可能引來他。</small>':''}<div style="overflow:hidden;padding-bottom:6px">${S.h[k].map(x=>`<div class="b ${x[0]}">${x[1]}</div>`).join('')}</div>${nd.o.map((o,i)=>`<button onclick="pick(${i})">▶ ${o[0]}</button>`).join('')}`}
+function pick(i){if(!canNet()){toast('📵 沒有網路，訊息傳送失敗');return}const k=S.cur,o=T[k][S.p[k]].o[i];S.h[k].push(['m',o[0]]);o[2]&&o[2]();S.h[k].push(['t',mt(T[k][o[1]].m)]);S.p[k]=o[1];snd('ding');if(adv(1))return;if(tick())return;render()}
+function tick(){const w=S.walk;if(w&&w.k!=null){w.k--;if(w.k<=0){die('你低頭回訊息的時候，身後的腳步聲已經貼到耳邊……');return 1}}}
+function telV(){return `<h3>電話</h3><button onclick="call(1)">🚨 110 報案</button><button onclick="call(2)">👧 小雨</button><button onclick="call(3)">👮 林警官</button><p>${S.call||''}</p>`}
+function call(n){if(!S.air&&sigNow()>0&&S.dat!=null){}else{S.call='📵 無法撥出：沒有訊號。';render();return}
+if(n==2)S.call=S.t0&&S.tw==0?'電話通了，只有粗重的呼吸聲，和刀刃摩擦的聲音。':(S.f.share?'小雨：我看到你的位置了，我在盯著你！':'小雨：喂？你怎麼不分享位置給我…');if(n==2&&S.t0&&S.tw==0)S.f.know=1;
+else if(n==3)S.call=S.tw==1?'林警官：位置傳給我就好，別打 110，我自己處理。':'林警官：我在趕過去，保持聯絡。';
+else if(n==1){if(S.f.police)S.call='接線員：警方已在途中，請往人多的地方，保持通話。';else if(clues()>=4&&S.f.seen&&S.loc){S.f.police=1;S.call='你說出黑帽T、左手疤痕，並提供照片與監視器畫面。接線員：已掌握你的定位，警方正趕往星海公寓！'}else S.call='接線員：資訊不夠明確，我們會派員巡邏。請問你有看見嫌犯嗎？有足夠證據嗎？你的定位有開嗎？'}
+if(adv(1))return;if(S.walk&&tick())return;render()}
+function newsV(){S.f.news=1;return `<h3>📰 連環殺人案第三名死者</h3><p>警方表示，前兩名受害者分別住在 <b>3 樓</b>與 <b>7 樓</b>，疑似被尾隨至住處。研判下一個目標在 <b>12 樓</b>。目擊者描述：<b>黑色帽T、左手腕有疤痕</b>，習慣跟蹤落單者，隨身攜帶水果刀。</p><small class="mu">警方提醒：不要隨便向陌生人透露位置。</small>`}
+function camV(){if(S.f.cam)return `<h3>📹 大廳 23:02</h3><p>畫面中，黑帽男按下 12 樓電梯。他抬手時，左手腕上有一道明顯的疤痕。他轉頭看向鏡頭——這是清楚的證據畫面。</p>`;
+return `<h3>📹 管理室監視</h3><small class="mu">密碼：前兩名受害者樓層 + 你家樓層</small><h2 id="pw" style="letter-spacing:10px;text-align:center">${'●'.repeat(S.pin.length)||'○○○○'}</h2><div class="pad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(d=>`<button onclick="kp('${d}')">${d}</button>`).join('')}</div>`}
+function kp(d){if(d==='')return;snd('click');if(d==='⌫')S.pin=S.pin.slice(0,-1);else S.pin+=d;if(S.pin.length==4){if(S.pin=='3712'){S.f.cam=1;snd('ding')}else{S.pin='';render();$('#pw').classList.add('sh');snd('step');return}}render()}
+function adj(){return E.filter(e=>e.includes(S.node)).map(e=>e.replace(S.node,''))}
+function bgs(k,kil){const f=a=>`<svg viewBox="0 0 320 170" style="background:#0b0e16">${a}${kil||''}</svg>`,fl='<rect y="125" width="320" height="45" fill="#161a24"/>';
+if(k=='h')return f(fl+'<rect x="30" y="35" width="40" height="90" fill="#1d2230"/><rect x="140" y="30" width="40" height="95" fill="#1d2230"/><rect x="250" y="35" width="40" height="90" fill="#1d2230"/><text x="148" y="24" fill="#889" font-size="10">1203</text><rect x="140" y="124" width="40" height="3" fill="#e2c46b" opacity=".5"/>');
+if(k=='e')return f(fl+'<rect x="100" y="25" width="120" height="100" fill="#2a3040"/><line x1="160" y1="25" x2="160" y2="125" stroke="#0b0e16" stroke-width="3"/><text x="150" y="18" fill="#e23b4a" font-size="12">7</text>');
+if(k=='l')return f(fl+'<rect x="20" y="60" width="90" height="65" fill="#1d2230"/><rect x="240" y="30" width="60" height="95" fill="none" stroke="#3a6" stroke-width="2"/><text x="244" y="24" fill="#3a6" font-size="10">EXIT</text><rect x="130" y="40" width="50" height="85" fill="#161c2c"/>');
+if(k=='s')return f(fl+'<rect x="20" y="50" width="70" height="75" fill="#243044"/><rect x="110" y="70" width="60" height="55" fill="#1d2230"/><rect x="190" y="30" width="110" height="95" fill="#2b4a55" opacity=".6"/>');
+return f(fl+'<g class="pr"><line x1="120" y1="125" x2="120" y2="40" stroke="#555" stroke-width="3"/><circle cx="120" cy="40" r="22" fill="#e2c46b" opacity=".18"/><rect x="190" y="105" width="18" height="18" fill="#2a3040"/><rect x="30" y="50" width="50" height="75" fill="#141824"/><rect x="250" y="60" width="40" height="65" fill="#141824"/></g>')}
+function killer(x,y,s){return `<g transform="translate(${x},${y}) scale(${s})" stroke="#dde" stroke-width="3" fill="none" stroke-linecap="round"><circle cy="-52" r="9" fill="#111"/><path d="M-10-56Q0-74 10-56" fill="#222" stroke="#333"/><path d="M0-43V-10M0-35L-14-20M0-35L16-28M0-10L-10 12M0-10L10 12"/><path d="M16-28L34-44" stroke="#e23b4a" stroke-width="2"/></g>`}
+function mapV(){const w=S.walk,A=adj();if(S.sc){const s=SC[S.sc];return bgs(s[0],s[3]?killer(235,150,1.3):'')+`<p>${s[1]}</p>`+s[2].map((o,i)=>[o,i]).filter(x=>!x[0][3]||x[0][3]()).map(x=>`<button onclick="pickSc(${x[1]})">▶ ${x[0][0]}</button>`).join('')}
+let s='<svg viewBox="0 0 320 280" style="background:#0d1220">'+E.map(e=>{const a=N[e[0]],b=N[e[1]];return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#2c3550" stroke-width="7" stroke-linecap="round"/>`}).join('');
+for(const k in N){const n=N[k],ok=!w&&A.includes(k);s+=`<g ${ok?`class="adj" onclick="go('${k}')"`:''}><circle cx="${n.x}" cy="${n.y}" r="${ok?13:9}" fill="${ok?'#e2a03b':'#3a4466'}"/><text x="${n.x}" y="${n.y+(n.y<80?-16:26)}" fill="#aab" font-size="11" text-anchor="middle">${n.n}</text></g>`}
+const pp=S.pp||pos();s+=S.loc?`<g id="dot" style="transform:translate(${pp.x}px,${pp.y}px);transition:transform .8s"><circle r="16" fill="#3b82f6" opacity=".25"/><circle r="6" fill="#3b82f6" stroke="#fff" stroke-width="2"/></g>`:'<text x="160" y="150" fill="#e23b4a" text-anchor="middle" font-size="13">📍 定位已關閉，看不到你的位置</text>';s+='</svg>';
+return `<small class="mu">📍 GPS ${S.loc?'定位中':'已關閉'}</small>${s}`+(w?walkV():`<p>${S.note||'點選亮起的地點出發。'}</p>`)}
+function pickSc(i){const o=SC[S.sc][2][i];o[2]&&o[2]();if(S.over)return;if(o[1]!='@')S.sc=o[1]||null;if(!S.sc&&S.app!='mini')S.app='map';render()}
+function go(t){if(S.walk||S.over)return;const e=[S.node,t].sort().join(''),tr=trk(),d=3+Math.floor(Math.random()*2)-(tr?1:0)-(S.ph==2?1:0);S.walk={from:S.node,to:t,e,s:0,k:null,ks:Math.random()<(tr?1:e=='HL'?.5:.85)?{p:Math.random()<.5?'b':'s',s:1+Math.floor(Math.random()*2),d:Math.max(2,d)}:null,sd:Math.random()<.5?-.8:.8,msg:'你踏上前往「'+N[t].n+'」的路。'};if(adv(1))return;render()}
+function shuf(a){return a.sort(()=>Math.random()-.5)}
+function scene(d,show){const w=S.walk,sc=show?(1.9-(w.k||1)*.25):0,cone=S.fl?'<polygon points="160,170 105,50 215,50" fill="#fff" opacity=".13"/>':'';return `<div class="${w.anim||''}" style="overflow:hidden;border-radius:12px">`+bgs('o',cone+(show?killer(d=='b'?160:255,d=='b'?135:150,sc):''))+'</div>'}
+function walkV(){const w=S.walk;let h=scene(w.dir||'f',w.spot)+`<p>${w.msg}</p>`;
+if(w.spot)return h+`<div style="background:#222"><div id="bar"></div></div><b>快躲起來！</b>`+w.opts.map((o,i)=>`<button onclick="hide(${i})">${o[0]}</button>`).join('');
+return h+`<small class="mu">路程 ${w.s}/3</small><button onclick="look('b')">👀 回頭看</button><button onclick="look('s')">🔦 環顧四周</button><button onclick="step()">🚶 繼續前進</button>`}
+function active(){const w=S.walk;return w.ks&&!w.done&&w.s>=w.ks.s?w.ks:null}
+function look(d){const w=S.walk,ks=active();w.dir=d;w.anim='t'+d;if(ks&&w.k!=null&&(ks.p==d||S.fl)){w.dir=ks.p;w.msg=ks.p=='b'?'你回頭——黑帽男就在身後不遠，手上握著一把水果刀！':'你轉向暗處——黑影站在那裡，帽T、水果刀，他還沒發現你已經看見他！';w.opts=shuf([['躲到垃圾桶後面',1],['躲進公車亭的陰影',1],['站在路燈下假裝滑手機',0],['拔腿狂奔',0]]);spot();return}
+w.msg='什麼也沒有。';if(w.k!=null){w.k--;w.msg+='但你浪費了時間，那股被盯著的感覺更近了。';if(w.k<=0){die('你東張西望的時候，他已經站在你背後。');return}}if(adv(1))return;snd('foot');render()}
+function spot(){const w=S.walk;w.spot=1;snd('scare');render();let t=5;clearInterval(TM);TM=setInterval(()=>{t-=.1;const b=$('#bar');if(b)b.style.width=t*20+'%';if(t<=0){clearInterval(TM);die('你僵在原地……他已經站在你面前，刀鋒反射著路燈的光。')}},100)}
+function hide(i){clearInterval(TM);const w=S.walk;if(!w.opts[i][1]){die('你沒有躲好。他轉過頭，與你四目相對。');return}w.done=1;S.f.seen=1;w.spot=0;w.k=null;w.dir='f';w.anim='';breath(()=>{w.msg='他從你面前走過，左手腕的疤痕在路燈下閃了一下。他走遠了。'})}
+function step(){const w=S.walk;w.s++;w.dir='f';w.anim='mv';if(adv(2))return;[0,350,700].forEach(t=>setTimeout(()=>snd('foot'),t));if(Math.random()<.2)setTimeout(()=>snd('dog'),900);const ks=active();
+if(ks){if(w.k==null){w.k=ks.d;w.msg='空氣忽然變得好安靜……'}else{w.k--;if(S.fl&&Math.random()<.5)w.k--;if(w.k<=0){die('你專心趕路，卻沒發現那雙腳步聲已經追上了你。');return}w.msg=w.k<=1?'呼吸聲！近在咫尺！':(ks.p=='b'?'身後傳來皮鞋摩擦地面的聲音……':'側邊的黑暗處傳來沙沙聲……')}
+if(w.k!=null&&w.k<=3)[175,525,875].forEach(t=>setTimeout(()=>snd('kfoot',ks.p=='s'?w.sd:0),t))}
+else{w.msg=['夜風很冷。','遠處有狗在叫。','手機螢幕照亮了你的臉。'][Math.floor(Math.random()*3)];if(Math.random()<.25){w.msg='（好像有腳步聲……回頭卻什麼也沒有。）';setTimeout(()=>snd('kfoot',w.sd),400)}}
+if(Math.random()<.3&&pushRand())return;
+if(w.s>=3){S.node=w.to;S.walk=null;S.note={L:'巷口。可以走亮但遠的「公園」，或近但暗的「後巷」。',P:'公園，空蕩蕩的。',K:'後巷。一盞壞掉的路燈在閃。',S:'便利商店。',H:'星海公寓。'}[w.to];
+if(w.to=='H'&&S.ph==2){S.sc='f1';snd('scare')}else if(w.to=='S'&&S.ph==1){S.sc='s0';snd('scare')}else if(w.to=='P'&&!S.f.park)S.sc='pk';else if(w.to=='K'&&!S.f.rd)S.sc='kk'}
+render()}
+function pushRand(){if(!canNet())return;const P=[['yu','小雨：到哪了～'],['mom','媽媽：怎麼還沒回家？'],['jie','阿杰：兄弟在嗎？'],['unk','未知號碼：我看到你了。']],p=P[Math.floor(Math.random()*4)];if(S.f.blk&&p[0]=='unk')return;S.unr[p[0]]=1;notif('💬 '+p[1]);snd('ding');const w=S.walk;if(!S.sil&&w&&w.k!=null){w.k--;if(w.k<=0){die('手機的提示音在寂靜的夜裡格外刺耳。他循著聲音找到了你。');return 1}}}
+function breath(cb){S.app='mini';S.mini={cb,n:0,last:'',err:0,t:9};render();clearInterval(BH);BH=setInterval(()=>{const m=S.mini;if(!m||m.type){clearInterval(BH);return}m.t-=.1;const b=$('#b3');if(b)b.style.width=m.t/9*100+'%';if(m.t<=0){clearInterval(BH);fin2(0)}},100)}
+function qe(c){const m=S.mini;if(!m||m.type)return;if(c==m.last){m.err++;snd('scare')}else{m.n++;snd('foot')}m.last=c;$('#b2').style.width=m.n/12*100+'%';$('#er').textContent='驚動次數：'+m.err+'/3';if(m.err>=3){clearInterval(BH);fin2(0)}else if(m.n>=12){clearInterval(BH);fin2(1)}}
+function logGame(nx){S.app='mini';S.mini={type:'log',o:[],next:nx}}
+function duel(cb){S.app='mini';S.mini={type:'duel',cb,r:0,err:0};render();nd()}
+function nd(){const m=S.mini;if(!m)return;m.a=Math.random()<.5?'q':'e';const a=$('#da');if(a)a.textContent='他從'+(m.a=='q'?'左':'右')+'側揮刀！';snd('kfoot',m.a=='q'?-.8:.8);clearTimeout(TM);TM=setTimeout(()=>dd(null),1500)}
+function dd(c){const m=S.mini;if(!m||m.type!='duel')return;clearTimeout(TM);if(c&&c!=m.a){m.r++;snd('ding')}else{m.err++;snd('scare')}if(m.err>=2){die('你沒能躲開那一刀。');return}if(m.r>=4){S.mini=null;S.app='map';m.cb();if(!S.over)render();return}$('#dr').textContent='成功閃避：'+m.r+'/4';nd()}
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!S||!S.mini||(k!='q'&&k!='e'))return;S.mini.type=='duel'?dd(k):!S.mini.type&&qe(k)});
+function miniV(){const m=S.mini;if(m.type=='log')return `<h3>POS 紀錄</h3><small class="mu">依事件發生的先後順序，依序點選。</small>`+[2,0,3,1].map(i=>`<button ${m.o.includes(i)?'disabled':''} onclick="lg(${i})">${LG[i]}</button>`).join('');
+if(m.type=='duel')return `<h3>⚔️ 生死一瞬</h3><p id="da"></p><p id="dr">成功閃避：0/4</p><button style="text-align:center" onclick="dd('q')">⬅️ 往左閃（Q）</button><button style="text-align:center" onclick="dd('e')">往右閃（E）➡️</button><small class="mu">往攻擊的反方向閃！</small>`;
+return `<h3>屏住呼吸</h3><p>他就在附近。用 Q／E（或點左右按鈕）交替緩慢吸、吐，連按同一邊會發出聲音！</p><div style="background:#222"><div id="b3" style="height:6px;background:#e23b4a;width:100%"></div></div><div style="background:#222;margin-top:4px"><div id="b2" style="height:10px;background:#6be28a;width:0"></div></div><p id="er" class="mu">驚動次數：0/3</p><div style="display:flex;gap:8px"><button style="text-align:center;padding:30px 0" onclick="qe('q')">Q 吸</button><button style="text-align:center;padding:30px 0" onclick="qe('e')">E 吐</button></div>`}
+function lg(i){const m=S.mini;if(i==m.o.length){m.o.push(i);snd('ding');if(m.o.length==4){S.f.log=1;S.mini=null;S.app='map';S.sc=m.next;render();return}}else{m.o=[];snd('step')}render()}
+function fin2(ok){const m=S.mini;S.mini=null;S.app='map';if(ok){snd('ding');m.cb();if(!S.over)render()}else die('你的呼吸聲暴露了位置。他轉過身，刀尖指向你。')}
+function route(r){if(trk()){if(S.tw==1)fin('COP','Bad End · 值得信賴的人','電梯門打開，林警官從黑帽男身後走了出來。他看了你一眼，把一個厚厚的信封收進口袋。「抱歉，」他說，「有人比國家更會付錢。」');else{const n=S.tw==0?'小雨':'阿杰';fin('PH','Bad End · 他拿著'+n+'的手機','電梯門一開，站在裡面的是黑帽男。他舉起一支貼著可愛貼紙的手機晃了晃：「謝謝你一直告訴我你在哪。」……'+n+'早就不在了。')}return}
+const re=S.f.police&&clues()>=6&&S.f.seen,ally=S.f.guard||(S.f.jie&&S.tw!=2);
+if(r=='a'){if(ally&&S.f.police)RE();else if(ally)fin('OK','存活','警報大作，有人衝出來擋在電梯前。你趁亂逃出大門，回頭時，黑帽男已消失在樓梯間。凶手仍在逃。');else die('警報聲只吸引了他的注意。電梯門開，他緩緩朝你走來。')}
+else if(r=='b')breath(()=>{if(re)RE();else if(S.f.police)fin('OK','存活','你躲進 1201 並反鎖了門。警察趕到時，他早已消失。證據不足，他仍逍遙法外。');else fin('OK','存活','你躲在家裡一整夜。凌晨，門外傳來刀尖輕敲門板的聲音，然後離去。你活下來了，但他一定會再回來。')});
+else if(r=='d')duel(()=>fin('HERO','Hero End · 反擊','你揮出武器，擊飛了他手中的刀，兩人在大廳扭打成一團。最後你用盡全力把他壓制在地。你喘著氣撥通電話：「我抓到他了。」'+(S.f.police?'警笛聲恰好抵達。':'你一直壓著他，直到天亮前警察趕來。')+' 你不再只是受害者。'));
+else die('你僵在原地。他緩緩轉頭——那張臉，和監視器畫面一模一樣。')}
+function RE(){fin('RE','Real End · 落網','警笛劃破夜空。你拍下的證據、準確的定位與盟友的警報，讓警方在他踏進 12 樓前就包圍了大樓。黑帽男被壓制在地，水果刀掉落，左手腕的疤痕與監視器完全吻合；1203 裡搜出了所有受害者的物品。連環殺人案就此告破。'+(S.f.love?' 媽媽傳來：「平安就好。」':''))}
+function die(t,tag){clearInterval(TM);clearInterval(BH);clearTimeout(TM);BH=0;S.mini=null;snd('scare');tag=tag||'BAD';fin(tag,tag=='DEAD'?'Bad End · 電量歸零':'Bad End · 被殺害',t+'<br><br>手機從你手中滑落，螢幕漸漸暗去……')}
+function fin(tag,title,txt){S.over=1;cc(0);ENDS.add(tag);const e=$('#end');e.style.display='block';e.innerHTML=`<h2 style="color:${/RE|HERO|OK/.test(tag)?'#6be28a':'#e23b4a'}">${title}</h2><p>${txt}</p><p class="mu">結局收集：${ENDS.size}/7</p>${tag=='RE'?'':'<small class="mu">提示：留意哪些聯絡人不對勁、電量與訊號、別隨便分享位置；收集線索、報警、拿武器，結局會完全不同。每次的劇情走向都會略有不同。</small>'}<button style="text-align:center" onclick="init()">重新開始</button>`}
+$('#scr').innerHTML=`<h2 style="margin-top:30px">未讀</h2><p>你住在星海公寓 12 樓。今晚，你只是想出門買個宵夜。<br><br>手機是你唯一的依靠：<b>聊天、電話、地圖、新聞、監視器</b>。下拉狀態列可開啟控制中心。電量與訊號都是真的。每次遊玩，危險都會不一樣。建議戴耳機。<br><br>⚠ 含恐怖與暴力內容。</p><button style="text-align:center" onclick="init()">開始遊戲</button>`;sb0();function sb0(){$('#sg').innerHTML=[1,2,3,4].map(i=>`<span style="height:${3+i*2}px"></span>`).join('')}
+</script></body></html>
